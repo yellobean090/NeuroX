@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Custom PNG Buttons</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body{
+            width:100vw;
+            height:100vh;
+            overflow:hidden;
+            position:relative;
+            font-family:Arial, sans-serif;
+            perspective:1400px;
+            background:black;
+            cursor: none;
+        }
+
+        /* ===============================
+           CUSTOM CURSOR
+        =============================== */
+
+        .cursor-dot{
+            position:fixed;
+            width:8px;
+            height:8px;
+            background:rgba(255,255,255,0.95);
+            border-radius:50%;
+            pointer-events:none;
+            z-index:9999;
+            transform:translate(-50%,-50%);
+            transition:width 0.15s ease, height 0.15s ease, background 0.2s ease;
+            mix-blend-mode: difference;
+        }
+
+        .cursor-ring{
+            position:fixed;
+            width:36px;
+            height:36px;
+            border:1.5px solid rgba(255,255,255,0.5);
+            border-radius:50%;
+            pointer-events:none;
+            z-index:9998;
+            transform:translate(-50%,-50%);
+            transition:width 0.3s ease, height 0.3s ease, border-color 0.3s ease, transform 0.1s ease;
+        }
+
+        body:has(.btn:hover) .cursor-dot{
+            width:12px;
+            height:12px;
+            background:rgba(255,220,100,0.95);
+        }
+
+        body:has(.btn:hover) .cursor-ring{
+            width:56px;
+            height:56px;
+            border-color:rgba(255,220,100,0.6);
+        }
+
+        /* ===============================
+           BACKGROUND IMAGE
+        =============================== */
+
+        .background{
+            position:absolute;
+            inset:0;
+            background:url("./bgwch.png");
+            background-size:100% 100%;
+            background-position:center;
+            background-repeat:no-repeat;
+            transition:
+                filter 0.5s ease,
+                transform 0.5s ease;
+            z-index:0;
+        }
+
+        /* ===============================
+           VIGNETTE OVERLAY
+        =============================== */
+
+        .vignette{
+            position:absolute;
+            inset:0;
+            background:
+                radial-gradient(ellipse at center,
+                    transparent 45%,
+                    rgba(0,0,0,0.55) 100%);
+            z-index:1;
+            pointer-events:none;
+        }
+
+        /* ===============================
+           SCANLINE OVERLAY
+        =============================== */
+
+        .scanlines{
+            position:absolute;
+            inset:0;
+            background:repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 3px,
+                rgba(0,0,0,0.04) 3px,
+                rgba(0,0,0,0.04) 4px
+            );
+            z-index:2;
+            pointer-events:none;
+            animation: scanshift 8s linear infinite;
+        }
+
+        @keyframes scanshift{
+            from{ background-position: 0 0; }
+            to{ background-position: 0 100px; }
+        }
+
+        /* ===============================
+           FILM GRAIN CANVAS
+        =============================== */
+
+        #grain{
+            position:absolute;
+            inset:0;
+            z-index:2;
+            opacity:0.045;
+            pointer-events:none;
+            mix-blend-mode: screen;
+        }
+
+        /* ===============================
+           AMBIENT PARTICLES
+        =============================== */
+
+        #particles{
+            position:absolute;
+            inset:0;
+            z-index:2;
+            pointer-events:none;
+        }
+
+        /* ===============================
+           BACKGROUND BLUR
+        =============================== */
+
+        body:has(.btn:hover) .background,
+        body:has(.decor:hover) .background{
+            filter:blur(9px) brightness(0.62) saturate(1.2);
+            transform:scale(1.04);
+        }
+
+        /* blur buttons when decor hovered */
+        body:has(.decor:hover) .btn img{
+            filter:blur(4px) brightness(0.6);
+            opacity:0.55;
+            transition: filter 0.4s ease, opacity 0.4s ease;
+        }
+
+        /* blur decors when any button hovered */
+        body:has(.btn:hover) .decor img{
+            filter:blur(4px) brightness(0.6);
+            opacity:0.5;
+            transition: filter 0.4s ease, opacity 0.4s ease;
+        }
+
+        /* ===============================
+           OVERLAY
+        =============================== */
+
+        .overlay{
+            position:absolute;
+            inset:0;
+            background:rgba(0,0,0,0.12);
+            z-index:1;
+        }
+
+        /* ===============================
+           DECORATION IMAGES
+        =============================== */
+
+        .decor{
+            position:absolute;
+            z-index:3;
+            transform-style:preserve-3d;
+            transition:
+                transform 0.35s ease,
+                filter 0.35s ease;
+        }
+
+        .decor img{
+            width:100%;
+            height:100%;
+            display:block;
+            object-fit:fill;
+            transform-style:preserve-3d;
+            transition:
+                transform 0.45s ease,
+                filter 0.45s ease,
+                opacity 0.35s ease;
+            filter:
+                drop-shadow(0 20px 35px rgba(0,0,0,0.45));
+        }
+
+        body:has(.decor:hover) .decor img{
+            filter:
+                blur(4px)
+                brightness(0.6);
+            opacity:0.55;
+        }
+
+        body:has(.decor1:hover) .decor1 img,
+        body:has(.decor2:hover) .decor2 img,
+        body:has(.decor3:hover) .decor3 img,
+        body:has(.decor4:hover) .decor4 img,
+        body:has(.decor5:hover) .decor5 img,
+        body:has(.decor6:hover) .decor6 img{
+            filter:
+                brightness(1.2)
+                saturate(1.15)
+                drop-shadow(0 28px 50px rgba(0,0,0,0.7));
+            opacity:1;
+        }
+
+        .decor1 img{
+            transform:
+                perspective(1400px)
+                rotateX(-12deg)
+                rotateY(-33deg)
+                rotateZ(-2deg)
+                skewX(6deg)
+                skewY(-4deg)
+                scaleX(1.00)
+                scaleY(1.00)
+                matrix3d(
+                    1,0,0,0,
+                    0.05,1,0,0,
+                    0,0,1,0,
+                    1,0,0,1
+                );
+        }
+
+        .decor2 img{
+            transform:
+                perspective(1400px)
+                rotateX(-12deg)
+                rotateY(-50deg)
+                rotateZ(-5deg)
+                skewX(-10deg)
+                skewY(-8deg)
+                scaleX(1.08)
+                scaleY(1)
+                matrix3d(
+                    1,0.04,0.05,0,
+                    0.25,1,-0.07,0,
+                    0,0,1,0,
+                    0,0,1,1
+                );
+        }
+
+        .decor3 img{
+            transform:
+                perspective(1400px)
+                rotateX(-19deg)
+                rotateY(-15deg)
+                rotateZ(-10deg)
+                skewX(-30deg)
+                skewY(10deg)
+                scaleX(1.12)
+                scaleY(1.12)
+                matrix3d(
+                    1,-0.07,0.007,0.0005,
+                    0.18,1,0.1,0.002,
+                    0,0,1,0,
+                    0,0,18,1
+                );
+        }
+
+        .decor4 img{
+            transform:
+                perspective(1400px)
+                rotateX(-10deg)
+                rotateY(20deg)
+                rotateZ(8deg)
+                skewX(10deg)
+                skewY(-14deg)
+                scaleX(0.98)
+                scaleY(1)
+                matrix3d(
+                    1,0,0.04,0.0008,
+                    -0.35,1,0.16,0.0001,
+                    0,0,1,0,
+                    15,10,2,1
+                );
+        }
+
+        .decor5 img{
+            transform:
+                perspective(1400px)
+                rotateX(-14deg)
+                rotateY(-60deg)
+                rotateZ(-40deg)
+                skewX(-12deg)
+                skewY(30deg)
+                scaleX(1.7)
+                scaleY(1)
+                matrix3d(
+                    1,-0.08,0,0,
+                    -0.12,1,-0.06,0,
+                    0,0,1,0,
+                    0,0,0,1
+                );
+        }
+
+        .decor6 img{
+            transform:
+                perspective(1400px)
+                rotateX(-14deg)
+                rotateY(-60deg)
+                rotateZ(-40deg)
+                skewX(-12deg)
+                skewY(30deg)
+                scaleX(1.25)
+                scaleY(1.07)
+                matrix3d(
+                    1,0.04,0.06,0,
+                    -0.2,1,-0.07,0,
+                    0,0,1,0,
+                    0,0,0,1
+                );
+        }
+
+        .decor:hover{
+            z-index:50;
+        }
+
+        /* 3D hover transform handled by JS mousemove */
+
+        /* ===============================
+           DECOR POSITIONS
+        =============================== */
+
+        .decor1{
+            top:220px;
+            left:1064px;
+            width:167px;
+            height:105px;
+            z-index:3;
+        }
+
+        .decor2{
+            top:320px;
+            left:1030px;
+            width:210px;
+            height:220px;
+            z-index:4;
+        }
+
+        .decor3{
+            top:90px;
+            left:35px;
+            width:230px;
+            height:230px;
+            z-index:12;
+        }
+
+        .decor4{
+            top:45px;
+            left:170px;
+            width:260px;
+            height:180px;
+            z-index:10;
+        }
+
+        .decor5{
+            top:45px;
+            right:230px;
+            width:210px;
+            height:190px;
+            z-index:1;
+        }
+
+        .decor6{
+            top:105px;
+            left:1020px;
+            width:230px;
+            height:160px;
+            z-index:2;
+        }
+
+        /* ===============================
+           CHARACTERS
+        =============================== */
+
+        .character{
+            position:absolute;
+            z-index:2;
+            pointer-events:auto;
+        }
+
+        .character img{
+            position:absolute;
+            display:block;
+            transition:
+                opacity 0.35s ease,
+                transform 0.35s ease,
+                filter 0.35s ease;
+        }
+
+        .character .frame1{ opacity:1; }
+        .character .frame2{ opacity:0; }
+
+        .character:hover .frame1{
+            opacity:0;
+            transform:scale(1.05);
+        }
+
+        .character:hover .frame2{
+            opacity:1;
+            transform:scale(1.05);
+        }
+
+        body:has(.btn:hover) .character img,
+        body:has(.decor:hover) .character img{
+            filter:blur(4px) brightness(0.6);
+            opacity:0.55;
+        }
+
+        .character1{
+            left:648px;
+            bottom:548px;
+        }
+
+        .character1 img{
+            width:230px;
+            height:230px;
+        }
+
+        .character2{
+            right:873px;
+            bottom:542px;
+        }
+
+        .character2 img{
+            width:164px;
+            height:210px;
+        }
+
+        /* ===============================
+           BUTTONS
+        =============================== */
+
+        .btn{
+            position:absolute;
+            border:none;
+            outline:none;
+            background:transparent;
+            cursor:none;
+            z-index:5;
+            padding:0;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            transform-style:preserve-3d;
+        }
+
+        /* Glow halo behind each button */
+        .btn::before{
+            content:'';
+            position:absolute;
+            inset:-18px;
+            border-radius:28px;
+            background:radial-gradient(ellipse at center,
+                rgba(255,255,255,0.0) 0%,
+                rgba(255,255,255,0.0) 100%);
+            transition: background 0.35s ease, opacity 0.35s ease;
+            pointer-events:none;
+            z-index:-1;
+            filter:blur(18px);
+        }
+
+        .btn1::before{ background-image: radial-gradient(ellipse at center, rgba(100,160,255,0.0), transparent); }
+        .btn2::before{ background-image: radial-gradient(ellipse at center, rgba(255,100,160,0.0), transparent); }
+        .btn3::before{ background-image: radial-gradient(ellipse at center, rgba(100,255,180,0.0), transparent); }
+
+        .btn1:hover::before{ background: radial-gradient(ellipse at center, rgba(100,160,255,0.35) 0%, transparent 70%); }
+        .btn2:hover::before{ background: radial-gradient(ellipse at center, rgba(255,100,160,0.35) 0%, transparent 70%); }
+        .btn3:hover::before{ background: radial-gradient(ellipse at center, rgba(100,255,180,0.35) 0%, transparent 70%); }
+
+        .btn img{
+            object-fit:fill;
+            display:block;
+            opacity:0;
+            transform:
+                scale(0.5)
+                translateY(80px);
+            animation:
+                reveal 1s ease forwards;
+            transition:
+                transform 0.12s ease-out,
+                filter 0.35s ease,
+                opacity 0.35s ease;
+        }
+
+        @keyframes reveal{
+            0%{
+                opacity:0;
+                transform: scale(0.5) translateY(80px);
+            }
+            100%{
+                opacity:1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .btn1 img{ animation-delay:0.2s; }
+        .btn2 img{ animation-delay:0.5s; }
+        .btn3 img{ animation-delay:0.8s; }
+
+        body:has(.btn:hover) .btn img{
+            filter:blur(4px) brightness(0.7);
+            opacity:0.7;
+        }
+
+        body:has(.btn1:hover) .btn1 img,
+        body:has(.btn2:hover) .btn2 img,
+        body:has(.btn3:hover) .btn3 img,
+        body:has(.btn4:hover) .btn4 img{
+            filter:
+                brightness(1.2)
+                saturate(1.1)
+                drop-shadow(0 18px 35px rgba(0,0,0,0.55));
+            opacity:1;
+        }
+
+        .btn:active img{
+            transform: scale(0.90) !important;
+        }
+
+        /* ===============================
+           BUTTON POSITIONS
+        =============================== */
+
+        .btn1{
+            top:214px;
+            left:271px;
+        }
+
+        .btn1 img{
+            width:240px;
+            height:214px;
+        }
+
+        .btn2{
+            top:214px;
+            left:524px;
+        }
+
+        .btn2 img{
+            width:233px;
+            height:215px;
+            opacity:1;
+        }
+
+        .btn3{
+            top:202px;
+            right:251px;
+        }
+
+        .btn3 img{
+            width:260px;
+            height:240px;
+        }
+
+        /* btn4 removed — replaced by header CONNECT WALLET */
+
+        /* ===============================
+           RIPPLE
+        =============================== */
+
+        .ripple{
+            position:fixed;
+            border-radius:50%;
+            background:rgba(255,255,255,0.18);
+            transform:scale(0);
+            animation: ripple-out 0.55s ease-out forwards;
+            pointer-events:none;
+            z-index:9997;
+        }
+
+        @keyframes ripple-out{
+            to{
+                transform:scale(4);
+                opacity:0;
+            }
+        }
+
+        /* ===============================
+           CURSOR TRAIL
+        =============================== */
+
+        .trail{
+            position:fixed;
+            width:5px;
+            height:5px;
+            border-radius:50%;
+            background:rgba(255,255,255,0.35);
+            pointer-events:none;
+            z-index:9996;
+            transform:translate(-50%,-50%);
+            animation: trailfade 0.4s ease-out forwards;
+        }
+
+        @keyframes trailfade{
+            to{
+                opacity:0;
+                transform:translate(-50%,-50%) scale(0.1);
+            }
+        }
+
+        /* ===============================
+           HEADER
+        =============================== */
+
+        .site-header{
+            position:fixed;
+            top:0; left:0; right:0;
+            z-index:1000;
+            height:68px;
+            background:rgba(6, 8, 22, 0.88);
+            border-bottom:1px solid rgba(255,255,255,0.06);
+            backdrop-filter:blur(20px) saturate(1.5);
+            -webkit-backdrop-filter:blur(20px) saturate(1.5);
+            display:flex;
+            align-items:center;
+            padding:0 28px 0 32px;
+            pointer-events:auto;
+        }
+
+        .site-header::before{
+            content:'';
+            position:absolute;
+            top:0; left:0; right:0;
+            height:1px;
+            background:linear-gradient(90deg,
+                transparent 0%,
+                rgba(0,229,255,0.3) 20%,
+                rgba(180,79,255,0.4) 50%,
+                rgba(0,229,255,0.3) 80%,
+                transparent 100%);
+            pointer-events:none;
+        }
+
+        /* logo */
+        .header-logo{
+            font-family:'Orbitron', sans-serif;
+            font-weight:900;
+            font-size:24px;
+            letter-spacing:3px;
+            background:linear-gradient(90deg, #00e5ff 0%, #b44fff 55%, #ff3cac 100%);
+            -webkit-background-clip:text;
+            -webkit-text-fill-color:transparent;
+            background-clip:text;
+            text-decoration:none;
+            flex-shrink:0;
+            filter:drop-shadow(0 0 10px rgba(0,229,255,0.35));
+            transition:filter 0.3s ease;
+            user-select:none;
+            cursor:none;
+        }
+
+        .header-logo:hover{
+            filter:drop-shadow(0 0 20px rgba(0,229,255,0.65)) drop-shadow(0 0 38px rgba(180,79,255,0.35));
+        }
+
+        /* nav */
+        .header-nav{
+            flex:1;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            gap:2px;
+        }
+
+        .header-nav a{
+            position:relative;
+            font-family:'Exo 2', sans-serif;
+            font-size:14.5px;
+            font-weight:500;
+            color:rgba(255,255,255,0.48);
+            text-decoration:none;
+            padding:8px 17px;
+            letter-spacing:0.2px;
+            transition:color 0.22s ease;
+            white-space:nowrap;
+            cursor:none;
+        }
+
+        .header-nav a::after{
+            content:'';
+            position:absolute;
+            bottom:-1px;
+            left:50%;
+            transform:translateX(-50%) scaleX(0);
+            width:65%;
+            height:2px;
+            background:linear-gradient(90deg, #00e5ff, #b44fff);
+            border-radius:2px;
+            box-shadow:0 0 8px #00e5ff, 0 0 16px rgba(0,229,255,0.4);
+            transition:transform 0.22s ease;
+        }
+
+        .header-nav a:hover{ color:#fff; }
+        .header-nav a:hover::after,
+        .header-nav a.active::after{ transform:translateX(-50%) scaleX(1); }
+        .header-nav a.active{ color:#fff; font-weight:600; }
+
+        /* right cluster */
+        .header-right{
+            display:flex;
+            align-items:center;
+            gap:10px;
+            flex-shrink:0;
+        }
+
+        /* avatar */
+        .hdr-avatar{
+            width:38px;
+            height:38px;
+            border-radius:50%;
+            border:1.5px solid rgba(0,229,255,0.45);
+            background:linear-gradient(135deg, #1a1040, #0d1535);
+            overflow:hidden;
+            cursor:none;
+            transition:border-color 0.25s ease, box-shadow 0.25s ease;
+            flex-shrink:0;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+
+        .hdr-avatar:hover{
+            border-color:#00e5ff;
+            box-shadow:0 0 14px rgba(0,229,255,0.45);
+        }
+
+        .hdr-avatar img{
+            width:100%;
+            height:100%;
+            object-fit:cover;
+            /* override any .character img rules */
+            position:static !important;
+            opacity:1 !important;
+            filter:none !important;
+            transition:none !important;
+        }
+
+        /* wallet icon btn */
+        .hdr-icon-btn{
+            width:38px;
+            height:38px;
+            border-radius:8px;
+            border:1.5px solid rgba(255,255,255,0.10);
+            background:rgba(255,255,255,0.04);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            cursor:none;
+            transition:border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+            flex-shrink:0;
+        }
+
+        .hdr-icon-btn:hover{
+            border-color:rgba(180,79,255,0.55);
+            background:rgba(180,79,255,0.08);
+            box-shadow:0 0 12px rgba(180,79,255,0.22);
+        }
+
+        .hdr-icon-btn svg{
+            width:17px;
+            height:17px;
+            stroke:rgba(255,255,255,0.75);
+            fill:none;
+            stroke-width:1.8px;
+            stroke-linecap:round;
+            stroke-linejoin:round;
+            transition:stroke 0.25s ease;
+        }
+
+        .hdr-icon-btn:hover svg{ stroke:#b44fff; }
+
+        /* connect wallet */
+        .hdr-connect{
+            position:relative;
+            padding:0 20px;
+            height:38px;
+            border-radius:8px;
+            border:none;
+            background:linear-gradient(90deg, #7b2fff, #b44fff, #d060ff);
+            color:#fff;
+            font-family:'Exo 2', sans-serif;
+            font-size:12.5px;
+            font-weight:700;
+            letter-spacing:1.2px;
+            text-transform:uppercase;
+            cursor:none;
+            white-space:nowrap;
+            overflow:hidden;
+            transition:transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow:
+                0 0 14px rgba(180,79,255,0.5),
+                0 0 28px rgba(180,79,255,0.2),
+                inset 0 1px 0 rgba(255,255,255,0.15);
+        }
+
+        .hdr-connect::before{
+            content:'';
+            position:absolute;
+            inset:0;
+            background:linear-gradient(90deg, transparent, rgba(255,255,255,0.14), transparent);
+            transform:translateX(-100%);
+            transition:transform 0.4s ease;
+        }
+
+        .hdr-connect:hover{
+            transform:translateY(-1px);
+            box-shadow:
+                0 0 22px rgba(180,79,255,0.75),
+                0 0 45px rgba(180,79,255,0.3),
+                inset 0 1px 0 rgba(255,255,255,0.2);
+        }
+
+        .hdr-connect:hover::before{ transform:translateX(100%); }
+        .hdr-connect:active{ transform:translateY(0) scale(0.97); }
+
+        /* HUD decoration */
+        .hdr-hud{
+            display:flex;
+            flex-direction:column;
+            align-items:flex-end;
+            gap:3px;
+            margin-left:12px;
+            flex-shrink:0;
+            opacity:0.65;
+            pointer-events:none;
+        }
+
+        .hdr-hud-top{
+            display:flex;
+            align-items:center;
+            gap:6px;
+        }
+
+        .hdr-hud-icons{
+            display:flex;
+            gap:4px;
+            align-items:center;
+        }
+
+        .hdr-hud-icon{ width:7px; height:7px; }
+        .hdr-hud-icon circle{ fill:#00e5ff; }
+        .hdr-hud-icon.dim circle{ fill:rgba(255,255,255,0.22); }
+
+        .hdr-hud-bars{
+            display:flex;
+            gap:2px;
+            align-items:flex-end;
+        }
+
+        .hdr-hud-bar{
+            width:3px;
+            background:#00e5ff;
+            border-radius:1px;
+            animation:hdrHudPulse 1.8s ease-in-out infinite;
+        }
+
+        .hdr-hud-bar:nth-child(1){ height:5px;  animation-delay:0s; }
+        .hdr-hud-bar:nth-child(2){ height:9px;  animation-delay:0.15s; }
+        .hdr-hud-bar:nth-child(3){ height:13px; animation-delay:0.3s; }
+        .hdr-hud-bar:nth-child(4){ height:9px;  animation-delay:0.45s; }
+        .hdr-hud-bar:nth-child(5){ height:6px;  animation-delay:0.6s; }
+        .hdr-hud-bar:nth-child(6){ height:11px; animation-delay:0.75s; }
+        .hdr-hud-bar:nth-child(7){ height:7px;  animation-delay:0.9s; }
+
+        @keyframes hdrHudPulse{
+            0%,100%{ opacity:1; }
+            50%{ opacity:0.3; }
+        }
+
+        .hdr-hud-dot{
+            width:5px; height:5px;
+            border-radius:50%;
+            background:#00e5ff;
+            box-shadow:0 0 5px #00e5ff;
+            animation:hdrDotBlink 2s ease-in-out infinite;
+        }
+
+        @keyframes hdrDotBlink{
+            0%,100%{ opacity:1; }
+            50%{ opacity:0.2; }
+        }
+
+        .hdr-hud-label{
+            font-family:'Orbitron', sans-serif;
+            font-size:7.5px;
+            letter-spacing:2.5px;
+            color:#00e5ff;
+            opacity:0.6;
+        }
+
+        .hdr-hud-line{
+            width:72px; height:1px;
+            background:linear-gradient(90deg, transparent, #00e5ff, transparent);
+            opacity:0.35;
+        }
+
+        /* ===============================
+           SITE FOOTER
+        =============================== */
+
+        .site-footer{
+            position:fixed;
+            bottom:0; left:0; right:0;
+            z-index:1000;
+            display:flex;
+            justify-content:center;
+            align-items:flex-end;
+            padding:0 0 18px 0;
+            pointer-events:none;
+        }
+
+        .ftr-panel{
+            position:relative;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            pointer-events:auto;
+        }
+
+        .ftr-stats{
+            display:flex;
+            align-items:center;
+            padding:9px 40px;
+            font-family:'Exo 2', sans-serif;
+            font-size:12px;
+            font-weight:600;
+            letter-spacing:1.4px;
+            text-transform:uppercase;
+            color:rgba(255,255,255,0.52);
+            white-space:nowrap;
+            background:rgba(6,10,28,0.85);
+            border-radius:14px 14px 0 0;
+            border:1px solid rgba(0,229,255,0.2);
+            border-bottom:none;
+            position:relative;
+        }
+
+        .ftr-stats::before{
+            content:'';
+            position:absolute;
+            top:0; left:10%; right:10%;
+            height:1px;
+            background:linear-gradient(90deg,
+                transparent,
+                rgba(0,229,255,0.8) 40%,
+                rgba(0,229,255,0.8) 60%,
+                transparent);
+        }
+
+        .ftr-stat-val{
+            color:#00e5ff;
+            font-weight:700;
+        }
+
+        .ftr-sep{
+            margin:0 18px;
+            color:rgba(0,229,255,0.28);
+        }
+
+        .ftr-users{
+            display:flex;
+            align-items:center;
+            padding:10px 48px 13px;
+            background:rgba(4,7,20,0.9);
+            border-radius:0 0 14px 14px;
+            border:1px solid rgba(0,229,255,0.2);
+            border-top:1px solid rgba(0,229,255,0.1);
+            position:relative;
+        }
+
+        /* side circuit lines */
+        .ftr-users::before,
+        .ftr-users::after{
+            content:'';
+            position:absolute;
+            top:50%;
+            width:60px;
+            height:1px;
+            transform:translateY(-50%);
+        }
+
+        .ftr-users::before{
+            right:100%;
+            background:linear-gradient(90deg, transparent, rgba(0,229,255,0.4));
+        }
+
+        .ftr-users::after{
+            left:100%;
+            background:linear-gradient(90deg, rgba(0,229,255,0.4), transparent);
+        }
+
+        .ftr-user{
+            display:flex;
+            align-items:center;
+            gap:9px;
+            cursor:none;
+            transition:opacity 0.22s ease;
+        }
+
+        .ftr-user:hover{ opacity:0.75; }
+
+        .ftr-user-avatar{
+            width:30px;
+            height:30px;
+            border-radius:50%;
+            border:1.5px solid rgba(0,229,255,0.45);
+            overflow:hidden;
+            flex-shrink:0;
+            background:linear-gradient(135deg,#1a1040,#0d1535);
+        }
+
+        .ftr-user-avatar img{
+            width:100%;
+            height:100%;
+            object-fit:cover;
+            display:block;
+            position:static !important;
+            opacity:1 !important;
+            filter:none !important;
+            transition:none !important;
+        }
+
+        .ftr-user-name{
+            font-family:'Exo 2', sans-serif;
+            font-size:12px;
+            font-weight:500;
+            color:rgba(255,255,255,0.7);
+            letter-spacing:0.3px;
+            white-space:nowrap;
+        }
+
+        .ftr-dot-sep{
+            width:5px;
+            height:5px;
+            border-radius:50%;
+            background:rgba(0,229,255,0.5);
+            box-shadow:0 0 7px rgba(0,229,255,0.55);
+            margin:0 22px;
+            flex-shrink:0;
+            animation:ftrDotPulse 2.2s ease-in-out infinite;
+        }
+
+        @keyframes ftrDotPulse{
+            0%,100%{ opacity:1; }
+            50%{ opacity:0.3; }
+        }
+
+        .ftr-live-dot{
+            display:inline-block;
+            width:6px;
+            height:6px;
+            border-radius:50%;
+            background:#00e5ff;
+            box-shadow:0 0 8px #00e5ff;
+            margin-right:10px;
+            vertical-align:middle;
+            animation:ftrLivePulse 1.4s ease-in-out infinite;
+        }
+
+        @keyframes ftrLivePulse{
+            0%,100%{ opacity:1; box-shadow:0 0 8px #00e5ff; }
+            50%{ opacity:0.25; box-shadow:none; }
+        }
+
+        /* sparkle diamond */
+        .ftr-sparkle{
+            position:absolute;
+            right:-72px;
+            top:50%;
+            transform:translateY(-50%);
+            pointer-events:none;
+            animation:ftrSparkle 5s ease-in-out infinite;
+        }
+
+        @keyframes ftrSparkle{
+            0%,100%{ opacity:0.55; transform:translateY(-50%) rotate(0deg) scale(1); }
+            50%{ opacity:1; transform:translateY(-50%) rotate(45deg) scale(1.2); }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- CURSOR -->
+    <div class="cursor-dot" id="cursorDot"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+
+    <!-- ===============================
+         SITE HEADER
+    ================================ -->
+    <header class="site-header">
+
+        <a class="header-logo" href="#">NEUROX</a>
+
+        <nav class="header-nav">
+            <a href="#" class="active">Marketplace</a>
+            <a href="#">Gaming</a>
+            <a href="#">Socials</a>
+            <a href="#">Community</a>
+            <a href="#">Blog</a>
+        </nav>
+
+        <div class="header-right">
+
+            <!-- character avatar -->
+            <div class="hdr-avatar">
+                <img src="chg.png" alt="Avatar">
+            </div>
+
+            <!-- wallet icon -->
+            <div class="hdr-icon-btn" title="Wallet">
+                <svg viewBox="0 0 24 24">
+                    <rect x="2" y="7" width="20" height="14" rx="3"/>
+                    <path d="M16 14a1 1 0 1 0 2 0 1 1 0 0 0-2 0"/>
+                    <path d="M6 7V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/>
+                </svg>
+            </div>
+
+            <!-- connect wallet -->
+            <button class="hdr-connect">CONNECT WALLET</button>
+
+            <!-- HUD decoration -->
+            <div class="hdr-hud">
+                <div class="hdr-hud-top">
+                    <div class="hdr-hud-icons">
+                        <svg class="hdr-hud-icon" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3.5"/></svg>
+                        <svg class="hdr-hud-icon" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3.5"/></svg>
+                        <svg class="hdr-hud-icon dim" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3.5"/></svg>
+                    </div>
+                    <div class="hdr-hud-bars">
+                        <div class="hdr-hud-bar"></div>
+                        <div class="hdr-hud-bar"></div>
+                        <div class="hdr-hud-bar"></div>
+                        <div class="hdr-hud-bar"></div>
+                        <div class="hdr-hud-bar"></div>
+                        <div class="hdr-hud-bar"></div>
+                        <div class="hdr-hud-bar"></div>
+                    </div>
+                    <div class="hdr-hud-dot"></div>
+                </div>
+                <div style="display:flex;align-items:center;gap:5px;">
+                    <span class="hdr-hud-label">◄ HUD</span>
+                    <div class="hdr-hud-line"></div>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- GRAIN CANVAS -->
+    <canvas id="grain"></canvas>
+
+    <!-- PARTICLES CANVAS -->
+    <canvas id="particles"></canvas>
+
+    <!-- BACKGROUND -->
+    <div class="background"></div>
+
+    <!-- OVERLAY -->
+    <div class="overlay"></div>
+
+    <!-- VIGNETTE -->
+    <div class="vignette"></div>
+
+    <!-- SCANLINES -->
+    <div class="scanlines"></div>
+
+    <!-- DECOR 1 -->
+    <div class="decor decor1">
+        <img src="ig.png" alt="">
+    </div>
+
+    <!-- DECOR 2 -->
+    <div class="decor decor2">
+        <img src="tw.png" alt="">
+    </div>
+
+    <!-- DECOR 3 -->
+    <div class="decor decor3">
+        <img src="ele.png" alt="">
+    </div>
+
+    <!-- DECOR 4 -->
+    <div class="decor decor4">
+        <img src="valo.png" alt="">
+    </div>
+
+    <!-- DECOR 5 -->
+    <div class="decor decor5">
+        <img src="lol.png" alt="">
+    </div>
+
+    <!-- DECOR 6 -->
+    <div class="decor decor6">
+        <img src="nfs.png" alt="">
+    </div>
+
+    <!-- CHARACTER 1 -->
+    <div class="character character1">
+        <img class="frame1" src="chg.png" alt="Character 1">
+        <img class="frame2" src="chg2.png" alt="Character 1 Hover">
+    </div>
+
+    <!-- CHARACTER 2 -->
+    <div class="character character2">
+        <img class="frame1" src="chb.png" alt="Character 2">
+        <img class="frame2" src="chb2.png" alt="Character 2 Hover">
+    </div>
+
+    <!-- BUTTON 1 -->
+    <button class="btn btn1">
+        <img src="buy.png" alt="Buy">
+    </button>
+
+    <!-- BUTTON 2 -->
+    <button class="btn btn2">
+        <img src="sell.png" alt="Sell">
+    </button>
+
+    <!-- BUTTON 3 -->
+    <button class="btn btn3">
+        <img src="ai.png" alt="AI">
+    </button>
+
+    <!-- btn4 removed — CONNECT WALLET is now in the header -->
+
+    <script>
+
+        /* ===================================
+           CUSTOM CURSOR
+        =================================== */
+
+        const dot = document.getElementById('cursorDot');
+        const ring = document.getElementById('cursorRing');
+        let mouseX = 0, mouseY = 0;
+        let ringX = 0, ringY = 0;
+
+        document.addEventListener('mousemove', e => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            dot.style.left = mouseX + 'px';
+            dot.style.top = mouseY + 'px';
+        });
+
+        function animateRing(){
+            ringX += (mouseX - ringX) * 0.12;
+            ringY += (mouseY - ringY) * 0.12;
+            ring.style.left = ringX + 'px';
+            ring.style.top = ringY + 'px';
+            requestAnimationFrame(animateRing);
+        }
+        animateRing();
+
+        /* ===================================
+           CURSOR TRAIL
+        =================================== */
+
+        let lastTrail = 0;
+        document.addEventListener('mousemove', e => {
+            const now = Date.now();
+            if(now - lastTrail < 40) return;
+            lastTrail = now;
+            const t = document.createElement('div');
+            t.className = 'trail';
+            t.style.left = e.clientX + 'px';
+            t.style.top = e.clientY + 'px';
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 400);
+        });
+
+        /* ===================================
+           CLICK RIPPLE
+        =================================== */
+
+        document.addEventListener('click', e => {
+            const r = document.createElement('div');
+            r.className = 'ripple';
+            const size = 60;
+            r.style.cssText = `
+                width:${size}px; height:${size}px;
+                left:${e.clientX - size/2}px;
+                top:${e.clientY - size/2}px;
+            `;
+            document.body.appendChild(r);
+            setTimeout(() => r.remove(), 600);
+        });
+
+        /* ===================================
+           FILM GRAIN
+        =================================== */
+
+        const grainCanvas = document.getElementById('grain');
+        const gctx = grainCanvas.getContext('2d');
+
+        function resizeGrain(){
+            grainCanvas.width = window.innerWidth;
+            grainCanvas.height = window.innerHeight;
+        }
+        resizeGrain();
+        window.addEventListener('resize', resizeGrain);
+
+        function drawGrain(){
+            const w = grainCanvas.width;
+            const h = grainCanvas.height;
+            const img = gctx.createImageData(w, h);
+            const data = img.data;
+            for(let i = 0; i < data.length; i += 4){
+                const v = Math.random() * 255 | 0;
+                data[i] = data[i+1] = data[i+2] = v;
+                data[i+3] = 255;
+            }
+            gctx.putImageData(img, 0, 0);
+            requestAnimationFrame(drawGrain);
+        }
+        drawGrain();
+
+        /* ===================================
+           AMBIENT PARTICLES
+        =================================== */
+
+        const pCanvas = document.getElementById('particles');
+        const pctx = pCanvas.getContext('2d');
+
+        pCanvas.width = window.innerWidth;
+        pCanvas.height = window.innerHeight;
+        window.addEventListener('resize', () => {
+            pCanvas.width = window.innerWidth;
+            pCanvas.height = window.innerHeight;
+        });
+
+        const particles = Array.from({length: 38}, () => ({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: Math.random() * 1.6 + 0.4,
+            vx: (Math.random() - 0.5) * 0.3,
+            vy: (Math.random() - 0.5) * 0.3,
+            alpha: Math.random() * 0.4 + 0.1,
+            pulse: Math.random() * Math.PI * 2,
+        }));
+
+        function drawParticles(){
+            pctx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+            particles.forEach(p => {
+                p.pulse += 0.018;
+                const alpha = p.alpha * (0.6 + 0.4 * Math.sin(p.pulse));
+                pctx.beginPath();
+                pctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                pctx.fillStyle = `rgba(255,255,255,${alpha})`;
+                pctx.fill();
+                p.x += p.vx;
+                p.y += p.vy;
+                if(p.x < 0) p.x = pCanvas.width;
+                if(p.x > pCanvas.width) p.x = 0;
+                if(p.y < 0) p.y = pCanvas.height;
+                if(p.y > pCanvas.height) p.y = 0;
+            });
+            requestAnimationFrame(drawParticles);
+        }
+        drawParticles();
+
+        /* ===================================
+           FLOATING PARALLAX
+        =================================== */
+
+        const btn1 = document.querySelector(".btn1");
+        const btn2 = document.querySelector(".btn2");
+
+        function followCursor(button, moveAmount){
+            document.addEventListener("mousemove", (e) => {
+                const mouseX = e.clientX / window.innerWidth - 0.5;
+                const mouseY = e.clientY / window.innerHeight - 0.5;
+                button.style.translate = `${mouseX * moveAmount}px ${mouseY * moveAmount}px`;
+            });
+        }
+
+        followCursor(btn1, 25);
+        followCursor(btn2, 18);
+
+        /* ===================================
+           3D MAGNETIC BUTTON EFFECT
+        =================================== */
+
+        const buttons = document.querySelectorAll(".btn");
+
+        buttons.forEach((button) => {
+            const img = button.querySelector("img");
+
+            button.addEventListener("mousemove", (e) => {
+                const rect = button.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const deltaX = x - centerX;
+                const deltaY = y - centerY;
+                img.style.transform = `
+                    perspective(1200px)
+                    translate(${deltaX * 0.08}px, ${deltaY * 0.08}px)
+                    rotateX(${-deltaY / 12}deg)
+                    rotateY(${deltaX / 12}deg)
+                    scale(1.12)
+                `;
+            });
+
+            button.addEventListener("mouseleave", () => {
+                img.style.transform = `
+                    perspective(1200px)
+                    translate(0px, 0px)
+                    rotateX(0deg)
+                    rotateY(0deg)
+                    scale(1)
+                `;
+            });
+        });
+
+        /* ===================================
+           3D MOTION ON DECOR IMAGES
+           Motion applied to a wrapper so the
+           CSS img transforms are never touched.
+        =================================== */
+
+        document.querySelectorAll(".decor").forEach((decor) => {
+            const img = decor.querySelector("img");
+
+            /* inject a wrapper between .decor and img */
+            const wrap = document.createElement("div");
+            wrap.style.cssText = `
+                width:100%; height:100%;
+                transform-style:preserve-3d;
+                transition: transform 0.55s cubic-bezier(0.23,1,0.32,1);
+            `;
+            decor.insertBefore(wrap, img);
+            wrap.appendChild(img);
+
+            decor.addEventListener("mouseenter", () => {
+                wrap.style.transition = "transform 0.08s ease-out";
+            });
+
+            decor.addEventListener("mousemove", (e) => {
+                const rect = decor.getBoundingClientRect();
+                const dx = ((e.clientX - rect.left) / rect.width  - 0.5) * 2;
+                const dy = ((e.clientY - rect.top)  / rect.height - 0.5) * 2;
+                wrap.style.transform = `
+                    perspective(900px)
+                    rotateX(${-dy * 16}deg)
+                    rotateY(${dx * 20}deg)
+                    translate3d(${dx * 8}px, ${dy * 8}px, 30px)
+                    scale(1.06)
+                `;
+            });
+
+            decor.addEventListener("mouseleave", () => {
+                wrap.style.transition = "transform 0.55s cubic-bezier(0.23,1,0.32,1)";
+                wrap.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) translate3d(0,0,0) scale(1)";
+            });
+        });
+
+        /* ===================================
+           HEADER NAV ACTIVE LINK
+        =================================== */
+
+        document.querySelectorAll('.header-nav a').forEach(a => {
+            a.addEventListener('click', e => {
+                e.preventDefault();
+                document.querySelectorAll('.header-nav a').forEach(l => l.classList.remove('active'));
+                a.classList.add('active');
+            });
+        });
+
+    </script>
+
+    <!-- ===============================
+         SITE FOOTER
+    ================================ -->
+    <footer class="site-footer">
+        <div class="ftr-panel">
+
+            <!-- stats ticker row -->
+            <div class="ftr-stats">
+                <span class="ftr-live-dot"></span>
+                LIVE TRADES:&nbsp;<span class="ftr-stat-val">$2.1M</span>
+                <span class="ftr-sep">/</span>
+                ACTIVE USERS:&nbsp;<span class="ftr-stat-val">1.4M</span>
+                <span class="ftr-sep">/</span>
+                <span class="ftr-stat-val">8K+</span>&nbsp;LISTINGS
+            </div>
+
+            <!-- users row -->
+            <div class="ftr-users">
+
+                <div class="ftr-user">
+                    <div class="ftr-user-avatar">
+                        <img src="chg.png" alt="User 1">
+                    </div>
+                    <span class="ftr-user-name">Neurox Sans</span>
+                </div>
+
+                <div class="ftr-dot-sep"></div>
+
+                <div class="ftr-user">
+                    <div class="ftr-user-avatar">
+                        <img src="chb.png" alt="User 2">
+                    </div>
+                    <span class="ftr-user-name">Neurox Sansi</span>
+                </div>
+
+                <div class="ftr-dot-sep"></div>
+
+                <div class="ftr-user">
+                    <div class="ftr-user-avatar">
+                        <img src="g1.png" alt="User 3">
+                    </div>
+                    <span class="ftr-user-name">User Autin</span>
+                </div>
+
+                <!-- sparkle diamond -->
+                <div class="ftr-sparkle">
+                    <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                        <path d="M11 1 L12.8 9.2 L21 11 L12.8 12.8 L11 21 L9.2 12.8 L1 11 L9.2 9.2 Z"
+                              fill="none" stroke="rgba(0,229,255,0.75)" stroke-width="1"/>
+                        <path d="M11 5 L11.9 9.6 L16.5 11 L11.9 12.4 L11 17 L10.1 12.4 L5.5 11 L10.1 9.6 Z"
+                              fill="rgba(0,229,255,0.25)"/>
+                    </svg>
+                </div>
+
+            </div>
+
+        </div>
+    </footer>
+
+</body>
+</html>

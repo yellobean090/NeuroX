@@ -1,0 +1,22 @@
+I am giving you some UI designs of a landing page of a website - it has buttons, characters, cyber style theme, read the image thoroughly and create a website's landing page with full working UI/UX.
+The characters, buttons, background, elements are specifically provided with different images combine them to make a website
+the website must include: 
+cursor effect 
+menu effect 
+infinite carousels 
+hover effect 
+smooth loader 
+3d motion 
+entrance reveal 
+micro interactions 
+parallax effect 
+cursor effect 
+interactive cards 
+scroll trigger actions 
+parallax motion 
+reveal effect 
+interactive carousels 
+floating objects 
+Mobile Friendly
+
+GIVE YOUR BEST AND MAKE THE WEBSITE SAME TO SAME AS THE IMAGES
