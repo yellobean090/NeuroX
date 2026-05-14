@@ -341,8 +341,6 @@
             z-index:50;
         }
 
-        /* 3D hover transform handled by JS mousemove */
-
         /* ===============================
            DECOR POSITIONS
         =============================== */
@@ -492,7 +490,7 @@
 
         .btn1:hover::before{ background: radial-gradient(ellipse at center, rgba(100,160,255,0.35) 0%, transparent 70%); }
         .btn2:hover::before{ background: radial-gradient(ellipse at center, rgba(255,100,160,0.35) 0%, transparent 70%); }
-        .btn3:hover::before{ background: radial-gradient(ellipse at center, rgba(100,255,180,0.35) 0%, transparent 70%); }
+        .btn3:hover::before{ background: radial-gradient(ellipse at center, rgba(0,229,255,0.45) 0%, transparent 70%); }
 
         .btn img{
             object-fit:fill;
@@ -579,7 +577,205 @@
             height:240px;
         }
 
-        /* btn4 removed — replaced by header CONNECT WALLET */
+                /* ===============================
+           AI AGENT ORB BUTTON (btn3)
+        =============================== */
+
+        .ai-agent-btn{
+            position:relative;
+            width:240px;
+            height:240px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            opacity:0;
+            transform:scale(0.5) translateY(80px);
+            animation:reveal 1s ease forwards 0.8s;
+            cursor:none;
+            border-radius:50%;
+        }
+
+        /* blur interactions */
+        body:has(.btn3:hover) .btn1 img,
+        body:has(.btn3:hover) .btn2 img{
+            filter:blur(4px) brightness(0.7);
+            opacity:0.7;
+        }
+        body:has(.btn3:hover) .ai-agent-btn{ filter:none; opacity:1; }
+        body:has(.btn1:hover) .ai-agent-btn,
+        body:has(.btn2:hover) .ai-agent-btn{
+            filter:blur(4px) brightness(0.7);
+            opacity:0.7;
+            transition:filter 0.35s ease, opacity 0.35s ease;
+        }
+        body:has(.decor:hover) .ai-agent-btn{
+            filter:blur(4px) brightness(0.6);
+            opacity:0.55;
+            transition:filter 0.4s ease, opacity 0.4s ease;
+        }
+        .btn3:active .ai-agent-btn{ transform:scale(0.92) !important; }
+
+        /* ---- DARK SPHERE BASE ---- */
+        .orb-base{
+            position:absolute;
+            inset:0;
+            border-radius:50%;
+            background:radial-gradient(
+                circle at 40% 35%,
+                rgba(60,0,120,0.55) 0%,
+                rgba(10,0,40,0.92) 55%,
+                rgba(0,0,15,0.98) 100%
+            );
+            overflow:hidden;
+        }
+
+        /* Neural net lines drawn by canvas */
+        .orb-canvas{
+            position:absolute;
+            inset:0;
+            border-radius:50%;
+            width:100%;
+            height:100%;
+        }
+
+        /* ---- OUTER GLOW ---- */
+        .orb-glow{
+            position:absolute;
+            inset:-6px;
+            border-radius:50%;
+            box-shadow:
+                0 0 22px 5px rgba(0,200,255,0.5),
+                0 0 50px 12px rgba(120,30,255,0.45),
+                0 0 90px 22px rgba(180,0,255,0.20);
+            animation:orbPulse 3s ease-in-out infinite;
+            pointer-events:none;
+        }
+        @keyframes orbPulse{
+            0%,100%{
+                box-shadow:
+                    0 0 22px 5px rgba(0,200,255,0.5),
+                    0 0 50px 12px rgba(120,30,255,0.45),
+                    0 0 90px 22px rgba(180,0,255,0.20);
+            }
+            50%{
+                box-shadow:
+                    0 0 35px 9px rgba(0,220,255,0.80),
+                    0 0 70px 18px rgba(140,40,255,0.70),
+                    0 0 120px 32px rgba(200,0,255,0.32);
+            }
+        }
+        .btn3:hover .orb-glow{ animation-duration:1.2s; }
+
+        /* ---- SPINNING RINGS (3D perspective) ---- */
+        .orb-rings{
+            position:absolute;
+            inset:0;
+            border-radius:50%;
+            perspective:500px;
+            transform-style:preserve-3d;
+            pointer-events:none;
+        }
+        .orb-ring{
+            position:absolute;
+            inset:-1px;
+            border-radius:50%;
+            transform-style:preserve-3d;
+        }
+        /* ring 1 — cyan, main equatorial tilt */
+        .orb-ring-1{
+            border:2.5px solid rgba(0,229,255,0.95);
+            box-shadow:0 0 14px rgba(0,229,255,0.8), 0 0 30px rgba(0,229,255,0.35), inset 0 0 10px rgba(0,229,255,0.25);
+            animation:ringSpin1 5s linear infinite;
+        }
+        /* ring 2 — purple, offset 60° */
+        .orb-ring-2{
+            border:2px solid rgba(160,50,255,0.90);
+            box-shadow:0 0 14px rgba(160,50,255,0.75), 0 0 28px rgba(160,50,255,0.30);
+            animation:ringSpin2 7s linear infinite;
+        }
+        /* ring 3 — pink, offset 120° */
+        .orb-ring-3{
+            border:1.5px solid rgba(255,60,180,0.75);
+            box-shadow:0 0 10px rgba(255,60,180,0.55), 0 0 22px rgba(255,60,180,0.22);
+            animation:ringSpin3 9s linear infinite reverse;
+        }
+
+        @keyframes ringSpin1{
+            0%  { transform:rotateX(72deg) rotateZ(0deg);   }
+            100%{ transform:rotateX(72deg) rotateZ(360deg); }
+        }
+        @keyframes ringSpin2{
+            0%  { transform:rotateX(72deg) rotateZ(60deg);  }
+            100%{ transform:rotateX(72deg) rotateZ(420deg); }
+        }
+        @keyframes ringSpin3{
+            0%  { transform:rotateX(72deg) rotateZ(120deg); }
+            100%{ transform:rotateX(72deg) rotateZ(-240deg);}
+        }
+        .btn3:hover .orb-ring-1{ animation-duration:1.8s; }
+        .btn3:hover .orb-ring-2{ animation-duration:2.6s; }
+        .btn3:hover .orb-ring-3{ animation-duration:3.4s; }
+
+        /* ---- BORDER + CIRCULAR TEXT ---- */
+        .orb-border{
+            position:absolute;
+            inset:-3px;
+            border-radius:50%;
+            border:2px solid rgba(0,200,255,0.65);
+            box-shadow:0 0 0 2px rgba(100,0,220,0.5), 0 0 18px rgba(0,200,255,0.45);
+            pointer-events:none;
+        }
+        .orb-text-svg{
+            position:absolute;
+            inset:-20px;
+            width:calc(100% + 40px);
+            height:calc(100% + 40px);
+            animation:textSpin 20s linear infinite;
+            pointer-events:none;
+            overflow:visible;
+        }
+        @keyframes textSpin{
+            from{ transform:rotate(0deg); }
+            to{   transform:rotate(360deg); }
+        }
+
+        /* ---- CENTER TEXT ---- */
+        .orb-center{
+            position:relative;
+            z-index:20;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            text-align:center;
+            pointer-events:none;
+            gap:0;
+        }
+        .orb-center h1{
+            font-family:'Orbitron', sans-serif;
+            font-weight:900;
+            font-size:38px;
+            letter-spacing:1px;
+            line-height:1.0;
+            text-transform:uppercase;
+            color:#fff;
+            text-shadow:
+                0 0 16px rgba(255,255,255,0.95),
+                0 0 32px rgba(0,229,255,0.65),
+                0 0 60px rgba(180,50,255,0.45);
+            margin:0;
+        }
+        .orb-center h3{
+            font-family:'Exo 2', sans-serif;
+            font-weight:500;
+            font-size:8.5px;
+            letter-spacing:2px;
+            text-transform:uppercase;
+            color:rgba(200,240,255,0.82);
+            text-shadow:0 0 10px rgba(0,229,255,0.5);
+            margin:6px 0 0;
+            line-height:1.6;
+        }
 
         /* ===============================
            RIPPLE
@@ -755,7 +951,6 @@
             width:auto;
             height:38px;
             object-fit:cover;
-            /* override any .character img rules */
             position:static !important;
             opacity:1 !important;
             filter:none !important;
@@ -995,7 +1190,6 @@
             position:relative;
         }
 
-        /* side circuit lines */
         .ftr-users::before,
         .ftr-users::after{
             content:'';
@@ -1249,12 +1443,45 @@
         </a>
     </button>
 
-    <!-- BUTTON 3 -->
+        <!-- BUTTON 3 — AI Agent orb -->
     <button class="btn btn3">
-        <img src="./assets/btns/ai.png" alt="AI">
-    </button>
+        <div class="ai-agent-btn">
 
-    <!-- btn4 removed — CONNECT WALLET is now in the header -->
+            <!-- outer glow halo -->
+            <div class="orb-glow"></div>
+
+            <!-- dark sphere base + neural canvas -->
+            <div class="orb-base">
+                <canvas class="orb-canvas" id="neuralCanvas"></canvas>
+            </div>
+
+            <!-- 3 spinning rings -->
+            <div class="orb-rings">
+                <div class="orb-ring orb-ring-1"></div>
+                <div class="orb-ring orb-ring-2"></div>
+                <div class="orb-ring orb-ring-3"></div>
+            </div>
+
+            <!-- outer border + rotating label text -->
+            <div class="orb-border">
+                <svg class="orb-text-svg" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <path id="textCircle" d="M 140,140 m -108,0 a 108,108 0 1,1 216,0 a 108,108 0 1,1 -216,0"/>
+                    </defs>
+                    <text font-family="Orbitron,sans-serif" font-size="9" font-weight="600" letter-spacing="5" fill="rgba(0,229,255,0.70)">
+                        <textPath href="#textCircle">NEUROX  ·  AI AGENT  ·  VALUATION  ·  TRADE  ·  NEUROX  ·  AI AGENT  ·  VALUATION  ·  TRADE  ·  </textPath>
+                    </text>
+                </svg>
+            </div>
+
+            <!-- centre text -->
+            <div class="orb-center">
+                <h1>AI<br>AGENT</h1>
+                <h3>AI-ASSISTED<br>VALUATION &amp; TRADE</h3>
+            </div>
+
+        </div>
+    </button>
 
     <script>
 
@@ -1410,12 +1637,14 @@
 
         /* ===================================
            3D MAGNETIC BUTTON EFFECT
+           (btn1 & btn2 still use img; btn3 uses .ai-agent-btn)
         =================================== */
 
         const buttons = document.querySelectorAll(".btn");
 
         buttons.forEach((button) => {
-            const img = button.querySelector("img");
+            const target = button.querySelector("img") || button.querySelector(".ai-agent-btn");
+            if(!target) return;
 
             button.addEventListener("mousemove", (e) => {
                 const rect = button.getBoundingClientRect();
@@ -1425,7 +1654,7 @@
                 const centerY = rect.height / 2;
                 const deltaX = x - centerX;
                 const deltaY = y - centerY;
-                img.style.transform = `
+                target.style.transform = `
                     perspective(1200px)
                     translate(${deltaX * 0.08}px, ${deltaY * 0.08}px)
                     rotateX(${-deltaY / 12}deg)
@@ -1435,26 +1664,21 @@
             });
 
             button.addEventListener("mouseleave", () => {
-                img.style.transform = `
-                    perspective(1200px)
-                    translate(0px, 0px)
-                    rotateX(0deg)
-                    rotateY(0deg)
-                    scale(1)
-                `;
+                if(target.classList.contains('ai-agent-btn')){
+                    target.style.transform = `perspective(1200px) translate(0px, 0px) rotateX(0deg) rotateY(0deg) scale(1)`;
+                } else {
+                    target.style.transform = `perspective(1200px) translate(0px, 0px) rotateX(0deg) rotateY(0deg) scale(1)`;
+                }
             });
         });
 
         /* ===================================
            3D MOTION ON DECOR IMAGES
-           Motion applied to a wrapper so the
-           CSS img transforms are never touched.
         =================================== */
 
         document.querySelectorAll(".decor").forEach((decor) => {
             const img = decor.querySelector("img");
 
-            /* inject a wrapper between .decor and img */
             const wrap = document.createElement("div");
             wrap.style.cssText = `
                 width:100%; height:100%;
@@ -1499,6 +1723,104 @@
             });
         });
 
+
+        /* ===================================
+           NEURAL CANVAS — orb background
+        =================================== */
+
+        (function(){
+            const canvas = document.getElementById('neuralCanvas');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const SIZE = 240;
+            canvas.width = SIZE;
+            canvas.height = SIZE;
+            const CX = SIZE/2, CY = SIZE/2, R = SIZE/2;
+
+            // nodes scattered inside circle
+            const NODES = 28;
+            const nodes = Array.from({length: NODES}, () => {
+                let x, y, dist;
+                do {
+                    x = (Math.random() - 0.5) * SIZE * 0.82;
+                    y = (Math.random() - 0.5) * SIZE * 0.82;
+                    dist = Math.sqrt(x*x + y*y);
+                } while(dist > R * 0.82);
+                return {
+                    x: CX + x, y: CY + y,
+                    vx: (Math.random()-0.5)*0.22,
+                    vy: (Math.random()-0.5)*0.22,
+                    pulse: Math.random()*Math.PI*2,
+                    r: Math.random()*1.8 + 0.8
+                };
+            });
+
+            // connection max dist
+            const MAX_DIST = 72;
+
+            function drawFrame(){
+                ctx.clearRect(0,0,SIZE,SIZE);
+
+                // move nodes, bounce off circle
+                nodes.forEach(n => {
+                    n.pulse += 0.02;
+                    n.x += n.vx;
+                    n.y += n.vy;
+                    const dx = n.x - CX, dy = n.y - CY;
+                    const d = Math.sqrt(dx*dx+dy*dy);
+                    if(d > R*0.82){
+                        // reflect velocity
+                        const nx = dx/d, ny = dy/d;
+                        const dot = n.vx*nx + n.vy*ny;
+                        n.vx -= 2*dot*nx;
+                        n.vy -= 2*dot*ny;
+                        n.x = CX + nx*R*0.80;
+                        n.y = CY + ny*R*0.80;
+                    }
+                });
+
+                // draw edges
+                for(let i=0;i<NODES;i++){
+                    for(let j=i+1;j<NODES;j++){
+                        const dx = nodes[i].x-nodes[j].x;
+                        const dy = nodes[i].y-nodes[j].y;
+                        const d = Math.sqrt(dx*dx+dy*dy);
+                        if(d < MAX_DIST){
+                            const alpha = (1 - d/MAX_DIST) * 0.55;
+                            // gradient cyan → purple
+                            const grad = ctx.createLinearGradient(nodes[i].x, nodes[i].y, nodes[j].x, nodes[j].y);
+                            grad.addColorStop(0, `rgba(0,220,255,${alpha})`);
+                            grad.addColorStop(1, `rgba(160,50,255,${alpha})`);
+                            ctx.beginPath();
+                            ctx.moveTo(nodes[i].x, nodes[i].y);
+                            ctx.lineTo(nodes[j].x, nodes[j].y);
+                            ctx.strokeStyle = grad;
+                            ctx.lineWidth = 0.8;
+                            ctx.stroke();
+                        }
+                    }
+                }
+
+                // draw nodes
+                nodes.forEach(n => {
+                    const glow = 0.55 + 0.45*Math.sin(n.pulse);
+                    // outer glow
+                    ctx.beginPath();
+                    ctx.arc(n.x, n.y, n.r*3, 0, Math.PI*2);
+                    ctx.fillStyle = `rgba(0,200,255,${glow*0.12})`;
+                    ctx.fill();
+                    // core dot
+                    ctx.beginPath();
+                    ctx.arc(n.x, n.y, n.r, 0, Math.PI*2);
+                    ctx.fillStyle = `rgba(180,220,255,${glow*0.9})`;
+                    ctx.fill();
+                });
+
+                requestAnimationFrame(drawFrame);
+            }
+            drawFrame();
+        })();
+
     </script>
 
     <!-- ===============================
@@ -1522,7 +1844,7 @@
 
                 <div class="ftr-user">
                     <div class="ftr-user-avatar">
-                        <img src="chg.png" alt="User 1">
+                        <img src="./assets/profile/pfp.jpg" alt="User 1">
                     </div>
                     <span class="ftr-user-name">Neurox Sans</span>
                 </div>
@@ -1531,7 +1853,7 @@
 
                 <div class="ftr-user">
                     <div class="ftr-user-avatar">
-                        <img src="chb.png" alt="User 2">
+                        <img src="./assets/profile/pfp.jpg" alt="User 2">
                     </div>
                     <span class="ftr-user-name">Neurox Sansi</span>
                 </div>
@@ -1540,7 +1862,7 @@
 
                 <div class="ftr-user">
                     <div class="ftr-user-avatar">
-                        <img src="g1.png" alt="User 3">
+                        <img src="./assets/profile/pfp.jpg" alt="User 3">
                     </div>
                     <span class="ftr-user-name">User Autin</span>
                 </div>
