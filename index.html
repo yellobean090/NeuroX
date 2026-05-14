@@ -74,7 +74,7 @@
         .background{
             position:absolute;
             inset:0;
-            background:url("./bgwch.png");
+            background:url("./assets/bg/bgwch.png");
             background-size:100% 100%;
             background-position:center;
             background-repeat:no-repeat;
@@ -732,8 +732,8 @@
 
         /* avatar */
         .hdr-avatar{
-            width:38px;
-            height:38px;
+            width:36px;
+            height:36px;
             border-radius:50%;
             border:1.5px solid rgba(0,229,255,0.45);
             background:linear-gradient(135deg, #1a1040, #0d1535);
@@ -752,8 +752,8 @@
         }
 
         .hdr-avatar img{
-            width:100%;
-            height:100%;
+            width:auto;
+            height:38px;
             object-fit:cover;
             /* override any .character img rules */
             position:static !important;
@@ -1132,7 +1132,9 @@
 
             <!-- character avatar -->
             <div class="hdr-avatar">
-                <img src="chg.png" alt="Avatar">
+                <a href="./pages/profile.html">
+                    <img src="./assets/profile/pfp.jpg" alt="Avatar">
+                </a>
             </div>
 
             <!-- wallet icon -->
@@ -1195,61 +1197,61 @@
 
     <!-- DECOR 1 -->
     <div class="decor decor1">
-        <img src="ig.png" alt="">
+        <img src="./assets/decor/ig.png" alt="">
     </div>
 
     <!-- DECOR 2 -->
     <div class="decor decor2">
-        <img src="tw.png" alt="">
+        <img src="./assets/decor/tw.png" alt="">
     </div>
 
     <!-- DECOR 3 -->
     <div class="decor decor3">
-        <img src="ele.png" alt="">
+        <img src="./assets/decor/ele.png" alt="">
     </div>
 
     <!-- DECOR 4 -->
     <div class="decor decor4">
-        <img src="valo.png" alt="">
+        <img src="./assets/decor/valo.png" alt="">
     </div>
 
     <!-- DECOR 5 -->
     <div class="decor decor5">
-        <img src="lol.png" alt="">
+        <img src="./assets/decor/lol.png" alt="">
     </div>
 
     <!-- DECOR 6 -->
     <div class="decor decor6">
-        <img src="nfs.png" alt="">
+        <img src="./assets/decor/nfs.png" alt="">
     </div>
 
     <!-- CHARACTER 1 -->
     <div class="character character1">
-        <img class="frame1" src="chg.png" alt="Character 1">
-        <img class="frame2" src="chg2.png" alt="Character 1 Hover">
+        <img class="frame1" src="./assets/characters/chg.png" alt="Character 1">
+        <img class="frame2" src="./assets/characters/chg2.png" alt="Character 1 Hover">
     </div>
 
     <!-- CHARACTER 2 -->
     <div class="character character2">
-        <img class="frame1" src="chb.png" alt="Character 2">
-        <img class="frame2" src="chb2.png" alt="Character 2 Hover">
+        <img class="frame1" src="./assets/characters/chb.png" alt="Character 2">
+        <img class="frame2" src="./assets/characters/chb2.png" alt="Character 2 Hover">
     </div>
 
     <!-- BUTTON 1 -->
     <button class="btn btn1">
-            <img src="buy.png" alt="Buy">
+            <img src="./assets/btns/buy.png" alt="Buy">
     </button>
 
     <!-- BUTTON 2 -->
     <button class="btn btn2">
-        <a href="sell.html">
-            <img src="sell.png" alt="Sell">
+        <a href="./pages/sell.html">
+            <img src="./assets/btns/sell.png" alt="Sell">
         </a>
     </button>
 
     <!-- BUTTON 3 -->
     <button class="btn btn3">
-        <img src="ai.png" alt="AI">
+        <img src="./assets/btns/ai.png" alt="AI">
     </button>
 
     <!-- btn4 removed — CONNECT WALLET is now in the header -->
